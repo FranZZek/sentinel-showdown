@@ -1,0 +1,91 @@
+/* ==========================================================
+   Part 3 - game screen, touch controls, pause
+   ========================================================== */
+.test-btn { width: min(100%, 380px); margin: 18px auto 0; }
+
+.game-screen { padding: 0; overflow: hidden; background: #04070d; display: block; transform: none; }
+.game-screen.active { transform: none; }
+#game { position: absolute; display: block; background: #000; touch-action: none; box-shadow: 0 0 60px rgba(0,0,0,.6); }
+[hidden] { display: none !important; }
+
+.pause-btn {
+  position: absolute; z-index: 6;
+  top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right));
+  width: var(--tap); height: var(--tap); border-radius: 50%;
+  background: rgba(8,14,26,.7); border: 1px solid var(--line); color: var(--steel-hi);
+  font-size: .8rem; letter-spacing: -2px; touch-action: manipulation;
+}
+.debug { position: absolute; z-index: 6; left: 10px; top: 10px; padding: 4px 8px; border-radius: 6px; font: 12px/1.3 ui-monospace, Menlo, Consolas, monospace; background: rgba(0,0,0,.6); color: #8dffb8; }
+
+.ctrl-hint, .rotate-hint {
+  position: absolute; z-index: 4; left: 50%; bottom: 14px; transform: translateX(-50%);
+  max-width: 94vw; padding: 8px 16px; border-radius: 999px; text-align: center; font-size: .82rem; color: var(--steel-hi);
+  background: rgba(6,11,20,.78); border: 1px solid var(--line); pointer-events: none; opacity: 0;
+}
+.ctrl-hint b { color: var(--gold-hot); }
+.ctrl-hint.run, .rotate-hint.run { animation: hintFade 7s ease forwards; }
+@keyframes hintFade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.game-screen.touch .ctrl-hint { display: none; }
+.rotate-hint { display: none; top: 12px; bottom: auto; }
+@media (orientation: portrait) { .game-screen.touch .rotate-hint { display: block; } }
+
+/* ---- touch controls (only visible on touch devices) ---- */
+.touch-ui { position: absolute; inset: 0; z-index: 5; display: none; pointer-events: none; touch-action: none; --tb: clamp(58px, 13vmin, 86px); --joy: clamp(112px, 27vmin, 156px); }
+.game-screen.touch .touch-ui { display: block; }
+.touch-ui * { -webkit-touch-callout: none; touch-action: none; }
+
+.joy-zone { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; pointer-events: auto; }
+.joy-base {
+  position: absolute; width: var(--joy); height: var(--joy); border-radius: 50%; pointer-events: none;
+  left: calc(max(22px, env(safe-area-inset-left)) + 10px); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 10px);
+  border: 2px solid rgba(219,230,247,.35); background: radial-gradient(circle, rgba(143,163,192,.14), rgba(143,163,192,.04));
+  opacity: .5; transition: opacity .15s;
+}
+.joy-base.active { opacity: 1; border-color: rgba(255,211,107,.7); }
+.joy-knob { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; border-radius: 50%; background: rgba(219,230,247,.55); border: 2px solid rgba(255,255,255,.75); will-change: transform; }
+
+.btn-cluster {
+  position: absolute; pointer-events: none;
+  right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  width: calc(var(--tb) * 3.1); height: calc(var(--tb) * 3.1);
+}
+.tbtn {
+  position: absolute; pointer-events: auto; display: grid; place-items: center; overflow: hidden;
+  width: var(--tb); height: var(--tb); border-radius: 50%; padding: 0; color: #fff;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.22), rgba(10,18,34,.82) 62%);
+  border: 3px solid var(--steel); box-shadow: 0 6px 16px rgba(0,0,0,.5);
+  transition: transform .08s, filter .08s;
+}
+.tbtn b { position: relative; z-index: 1; font-family: var(--display); font-weight: 400; font-size: calc(var(--tb) * .3); letter-spacing: .06em; }
+.tbtn::after {                                   /* cooldown wipe */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(rgba(0,0,0,.66) calc(var(--cd, 0) * 360deg), transparent 0);
+}
+.tbtn.down { transform: scale(.92); filter: brightness(1.4); }
+.t-attack   { width: calc(var(--tb) * 1.35); height: calc(var(--tb) * 1.35); right: 0; bottom: 0; border-color: var(--red-hot); }
+.t-ability1 { right: calc(var(--tb) * 1.5); bottom: calc(var(--tb) * .1); border-color: #5ab0ff; }
+.t-ability2 { right: calc(var(--tb) * 1.1); bottom: calc(var(--tb) * 1.5); border-color: var(--gold); }
+.t-ultimate { right: 0; bottom: calc(var(--tb) * 1.65); border-color: #b08cff; }
+.t-ultimate.ready { border-color: var(--gold-hot); box-shadow: 0 0 22px 4px rgba(255,211,107,.7); animation: ultPulse 1s ease-in-out infinite; }
+@keyframes ultPulse { 50% { box-shadow: 0 0 32px 10px rgba(255,211,107,.95); } }
+.tbtn.denied { animation: denied .3s; }
+@keyframes denied { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* ---- pause ---- */
+.pause-overlay { position: absolute; inset: 0; z-index: 8; display: none; align-items: center; justify-content: center; background: rgba(3,6,12,.72); backdrop-filter: blur(4px); padding: 16px; }
+.pause-overlay.show { display: flex; }
+.pause-card { width: min(100%, 360px); display: grid; gap: 12px; }
+.pause-card h2 { margin: 0 0 6px; text-align: center; font-family: var(--display); font-weight: 400; letter-spacing: .2em; text-transform: uppercase; font-size: 2.2rem; }
+
+/* hero buttons have no icon column, so stack name over description */
+.menu-btn.test-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+.menu-btn.test-btn .btn-label { color: #fff; }
+#online { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#online h3, #online p { width: 100%; text-align: center; margin: 0; }
+#online input, #online button { min-height: 48px; padding: 0 14px; border-radius: 10px; border: 0; font: inherit; }
+#online button { background: #ffc14d; color: #10182a; font-weight: 700; }
+#online [hidden] { display: none; }
+summary { min-height: 48px; cursor: pointer; text-align: center; }
+#board { position: fixed; right: 8px; top: calc(70px + env(safe-area-inset-top, 0px)); z-index: 50; white-space: pre; pointer-events: none; background: rgba(5,10,20,.7); color: #fff; font: 600 13px system-ui; padding: 6px 10px; border-radius: 8px; }
+#board:empty { display: none; }
+#attack-toggle { min-height: 48px; padding: 0 16px; border-radius: 10px; border: 2px solid #ffc14d; background: transparent; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }

@@ -1,0 +1,24 @@
+/* ---------- landscape phones / short screens: logo left, buttons right ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .menu-wrap { width: min(100%, 900px); flex-direction: row; align-items: center; gap: clamp(16px, 4vw, 48px); }
+  .logo { flex: 1 1 50%; }
+  .menu { flex: 1 1 50%; gap: 8px; }
+  .menu-btn { min-height: 56px; padding: 6px 16px; }
+  .menu-btn.primary { min-height: 64px; }
+  .btn-sub { display: none; }
+  .btn-icon { grid-row: auto; }
+  .logo-tag, .logo-kicker { display: none; }
+  .logo-1 { font-size: clamp(2.2rem, 9vw, 4rem); }
+  .logo-2 { font-size: clamp(1.8rem, 7.4vw, 3.3rem); }
+}
+
+/* ---------- big screens ---------- */
+@media (min-width: 1600px) { .menu-wrap { width: 600px; } .panel { width: 900px; } }
+
+/* ---------- reduce motion (OS setting or in-game toggle) ---------- */
+:root[data-reduce-motion="true"] *,
+:root[data-reduce-motion="true"] *::before,
+:root[data-reduce-motion="true"] *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

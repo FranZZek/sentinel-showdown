@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+  <meta name="theme-color" content="#0a1220">
+  <meta name="version" content="1.0.6">
+  <title>Sentinel Showdown</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+
+  <!-- Stylesheets (loaded in this order on purpose: later files refine earlier ones) -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/adaptive.css">
+  <link rel="stylesheet" href="css/progress.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Animated background: drifting dust + Sentinel silhouette with a pulsing green eye -->
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main id="app">
+
+    <!-- ============ MAIN MENU ============ -->
+    <section class="screen" id="screen-menu" data-screen="menu" aria-labelledby="game-title">
+      <button class="icon-btn gear" data-go="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.9 7.9 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.3 1a7.4 7.4 0 0 0-1.7-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.5c-.6.2-1.2.6-1.7 1l-2.3-1a.5.5 0 0 0-.6.2L2.9 8.8a.5.5 0 0 0 .1.6L5 11a8 8 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.3-1c.5.4 1.1.8 1.7 1l.4 2.5c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.5c.6-.2 1.2-.6 1.7-1l2.3 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+      </button>
+
+      <div class="menu-wrap">
+        <header class="logo">
+          <p class="logo-kicker">Avengers &bull; X-Men &bull; Fantastic Four</p>
+          <h1 id="game-title" class="logo-title">
+            <span class="logo-line logo-1">Sentinel</span>
+            <span class="logo-line logo-2">Showdown</span>
+          </h1>
+          <p class="logo-tag">Hold the line. Beat your friends' high score.</p>
+        </header>
+
+        <nav class="menu" aria-label="Main menu">
+          <button class="menu-btn primary" data-go="play"><span class="btn-icon" aria-hidden="true">&#9654;</span><span class="btn-label">Play</span><span class="btn-sub">Fight the Sentinels</span></button>
+          <button class="menu-btn" data-go="wardrobe"><span class="btn-icon" aria-hidden="true">&#9733;</span><span class="btn-label">Wardrobe</span><span class="btn-sub">Costumes &amp; auras</span></button>
+          <button class="menu-btn" data-go="progress"><span class="btn-icon" aria-hidden="true">&#9650;</span><span class="btn-label">Progress</span><span class="btn-sub">Scores &amp; unlocks</span></button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============ PLAY (placeholder: Part 3 onward) ============ -->
+    <section class="screen" id="screen-play" data-screen="play" aria-labelledby="play-title">
+      <div class="panel">
+        <header class="panel-head">
+          <button class="back-btn" data-back>&larr; Back</button>
+          <h2 id="play-title">Play</h2>
+        </header>
+        <div class="panel-body">
+          <div class="placeholder">
+            <details style="width:100%"><summary>More: same-device party, Hardcore mode, share codes</summary><div id="party-setup" style="width:100%"></div></details>
+            <button class="menu-btn primary test-btn" type="button" data-hero="mystique"><span class="btn-label">Mystic</span><span class="btn-sub">Copies other heroes, decoys</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="nightcrawler"><span class="btn-label">Night Courier</span><span class="btn-sub">Teleporting hit-and-run</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="yelena"><span class="btn-label">Yel Tempo</span><span class="btn-sub">Rapid drumstick combos</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="shangchi"><span class="btn-label">Shang Riptide</span><span class="btn-sub">Water strikes and shields</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="mrfantastic"><span class="btn-label">Mr. Stretch</span><span class="btn-sub">Long reach and control</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="thor"><span class="btn-label">Thunder Quarry</span><span class="btn-sub">Heavy pickaxe hitter</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="steve"><span class="btn-label">Stevie Crumb</span><span class="btn-sub">Heavy rolling-pin bruiser</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="cyclops"><span class="btn-label">Cyclo</span><span class="btn-sub">Lantern beams, long range</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="beast"><span class="btn-label">Beastly</span><span class="btn-sub">Fast close-up brawler</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="captain"><span class="btn-label">Captain Harbor</span><span class="btn-sub">Returning buckler, mobile</span></button>
+            <button class="menu-btn primary test-btn" type="button" data-hero="gambit"><span class="btn-label">Gambler</span><span class="btn-sub">Thrown gears, area damage</span></button>
+            
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WARDROBE (placeholder: Part 8) ============ -->
+    <section class="screen" id="screen-wardrobe" data-screen="wardrobe" aria-labelledby="wardrobe-title">
+      <div class="panel">
+        <header class="panel-head">
+          <button class="back-btn" data-back>&larr; Back</button>
+          <h2 id="wardrobe-title">Wardrobe</h2>
+        </header>
+        <div class="panel-body">
+          <div class="placeholder">
+            <div class="ph-badge">Coming in Part 8</div>
+            <p>Pick a hero, then a costume, aura colour and trail effect, with a live preview.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROGRESS ============ -->
+    <section class="screen" id="screen-progress" data-screen="progress" aria-labelledby="progress-title">
+      <div class="panel wide">
+        <header class="panel-head">
+          <button class="back-btn" data-back>&larr; Back</button>
+          <h2 id="progress-title">Progress</h2>
+        </header>
+        <div class="panel-body">
+          <div id="progress-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GAME (Part 3: test arena) ============ -->
+    <section class="screen game-screen" id="screen-game" data-screen="game" data-nofocus aria-label="Game arena">
+      <canvas id="game" aria-label="Game arena"></canvas>
+      <div class="ctrl-hint" id="ctrl-hint"><b>WASD</b> / arrows move &middot; <b>J</b> or click attack &middot; <b>K</b> <b>L</b> abilities &middot; <b>Space</b> ultimate &middot; <b>Esc</b> pause</div>
+      <div class="rotate-hint" id="rotate-hint">Tip: rotate your phone for a wider view</div>
+      <div class="debug" id="debug" hidden></div>
+      <button class="pause-btn" id="btn-pause" type="button" tabindex="-1" aria-label="Pause">&#10074;&#10074;</button>
+      <div class="touch-ui" id="touch-ui"></div>
+      <div class="pause-overlay" id="pause-overlay" role="dialog" aria-modal="true" aria-label="Paused">
+        <div class="pause-card">
+          <h2>Paused</h2>
+          <button class="menu-btn primary" id="btn-resume" type="button"><span class="btn-icon" aria-hidden="true">&#9654;</span><span class="btn-label">Resume</span><span class="btn-sub">Back to the fight</span></button>
+          <button class="menu-btn" id="btn-quit" type="button"><span class="btn-icon" aria-hidden="true">&#10005;</span><span class="btn-label">Quit</span><span class="btn-sub">Return to the main menu</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="screen" id="screen-settings" data-screen="settings" aria-labelledby="settings-title">
+      <div class="panel">
+        <header class="panel-head">
+          <button class="back-btn" data-back>&larr; Back</button>
+          <h2 id="settings-title">Settings</h2>
+        </header>
+        <div class="panel-body">
+          <ul class="settings-list">
+            <li>
+              <div class="s-text"><strong>Background battle</strong><span>Other heroes fight in the distance</span></div>
+              <label class="switch"><input type="checkbox" id="set-battle" checked><span class="track"></span><span class="sr-only">Background battle</span></label>
+            </li>
+            <li>
+              <div class="s-text"><strong>Sound</strong><span>Music and sound effects</span></div>
+              <label class="switch"><input type="checkbox" id="set-sound" checked><span class="track"></span><span class="sr-only">Sound</span></label>
+            </li>
+            <li>
+              <div class="s-text"><strong>Reduce motion</strong><span>Less shake, flashing and drifting</span></div>
+              <label class="switch"><input type="checkbox" id="set-motion"><span class="track"></span><span class="sr-only">Reduce motion</span></label>
+            </li>
+            <li>
+              <div class="s-text"><strong>Replay intro</strong><span>Show the entrance sequence on your next Play</span></div>
+              <button class="small-btn" id="btn-replay-intro" type="button">Replay</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <dialog id="dlg-reset" aria-labelledby="dlg-title">
+    <h3 id="dlg-title">Reset all progress?</h3>
+    <p>This deletes your scores, unlocked heroes and achievements. Your settings are kept. This cannot be undone.</p>
+    <div class="dlg-actions">
+      <button class="back-btn" id="dlg-cancel" type="button">Cancel</button>
+      <button class="danger-btn" id="dlg-confirm" type="button">Yes, reset</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-mode" aria-labelledby="dlg-mode-title">
+    <h3 id="dlg-mode-title">Switch to single player?</h3>
+    <p id="dlg-mode-text"></p>
+    <div class="dlg-actions">
+      <button class="back-btn" id="dlg-mode-cancel" type="button">Stay in multiplayer</button>
+      <button class="danger-btn" id="dlg-mode-confirm" type="button">Yes, switch</button>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- Third-party: PeerJS (online play) -->
+  <script src="js/vendor/peerjs.min.js"></script>
+
+  <!-- Game modules. ORDER MATTERS: each file uses things defined by the ones above it. -->
+  <script src="js/core/storage.js"></script>
+  <script src="js/ui/ui.js"></script>
+  <script src="js/core/progress.js"></script>
+  <script src="js/ui/background.js"></script>
+  <script src="js/core/world.js"></script>
+  <script src="js/core/input.js"></script>
+  <script src="js/game/waves.js"></script>
+  <script src="js/core/audio.js"></script>
+  <script src="js/game/pickups.js"></script>
+  <script src="js/game/enemies.js"></script>
+  <script src="js/game/combat.js"></script>
+  <script src="js/game/heroes.js"></script>
+  <script src="js/game/render.js"></script>
+  <script src="js/game/attack.js"></script>
+  <script src="js/multiplayer/party.js"></script>
+  <script src="js/multiplayer/online.js"></script>
+  <script src="js/ui/wardrobe.js"></script>
+  <script src="js/ui/intro.js"></script>
+  <script src="js/game/skirmish.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

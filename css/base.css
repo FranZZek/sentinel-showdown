@@ -1,0 +1,44 @@
+/* ==========================================================
+   Sentinel Showdown - theme + menu (Part 1)
+   Dark steel blue, red and gold accents. Mobile first.
+   ========================================================== */
+:root {
+  --bg-0: #060b14;
+  --bg-1: #0a1220;
+  --bg-2: #101b30;
+  --steel: #8fa3c0;
+  --steel-hi: #dbe6f7;
+  --line: rgba(143, 163, 192, .22);
+  --red: #e0283c;
+  --red-hot: #ff4d5e;
+  --gold: #f2b632;
+  --gold-hot: #ffd36b;
+  --green: #4dff9a;           /* Sentinel eye */
+  --text: #e8eef8;
+  --muted: #8d9bb3;
+  --radius: 14px;
+  --tap: 48px;                /* minimum tap target */
+  --font: "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --display: Impact, "Arial Narrow Bold", "Haettenschweiler", "Franklin Gothic Heavy", "Arial Black", sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --fade: .28s;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+body { overflow: hidden; position: fixed; inset: 0; width: 100%; user-select: none; -webkit-user-select: none; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold-hot); outline-offset: 3px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
