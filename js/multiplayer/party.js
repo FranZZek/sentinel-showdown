@@ -3,7 +3,16 @@ var session = { mode: "classic", party: null, online: null };
 var activeIntroStop = null;
 var onlineIntroPending = false;
 var newSeed = () => Date.now() >>> 0 || 1;
-var playerName = () => session.party ? session.party.names[session.party.results.length] : "Player";
+var NAME_KEY = "sshow-name";
+var cleanName = (v) => String(v || "").replace(/\s+/g, " ").trim().slice(0, 12).trim();
+var savedName = () => {
+  try {
+    return cleanName(localStorage.getItem(NAME_KEY));
+  } catch {
+    return "";
+  }
+};
+var playerName = () => session.party ? session.party.names[session.party.results.length] : cleanName(document.getElementById("on-name")?.value) || savedName() || "Player";
 var el = (tag, text, parent, cls) => {
   const e = document.createElement(tag);
   if (text) e.textContent = text;

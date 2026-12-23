@@ -192,5 +192,5 @@ body { height: 100vh; height: 100dvh; }
 #online .online-mode button.is-active { background: linear-gradient(180deg, var(--gold-hot), var(--gold)); color: #10182a; }
 #online #on-leave { grid-column: 1 / -1; background: transparent; color: var(--text); border: 1px solid var(--line); }
 #online button:disabled, #online input:disabled { cursor: not-allowed; opacity: .5; }
-#online[data-mode="single"] > :not(h3):not(.online-mode):not(#on-note) { display: none !important; }
+#online[data-mode="single"] > :not(h3):not(.online-mode):not(#on-name):not(#on-note) { display: none !important; }
 .online-roster-player.playing span { color: var(--gold-hot); }

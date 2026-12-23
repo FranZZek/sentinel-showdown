@@ -164,6 +164,12 @@ function endRun(state2) {
   if (c.over) return;
   c.over = true;
   sfx("over");
+  // In a room a fallen player can still be revived, so the run is saved only when it really ends.
+  if (!window.sentinelOnlineIsHost?.() && !window.sentinelOnlineIsGuest?.()) recordRun(state2);
+}
+function recordRun(state2) {
+  const c = state2.combat;
+  if (!c.over || c.result) return;
   c.result = addRun({
     name: state2.playerName,
     hero: state2.hero,
@@ -203,10 +209,15 @@ function drawHud(ctx2, state2) {
   }
   if (c.shield > 0) text(`Shield ${Math.ceil(c.shield)}s`, 24, 112, 20, "#6fe0a0", "left");
   if (c.double > 0) text(`Score x2 ${Math.ceil(c.double)}s`, 24, 138, 20, "#ffd36b", "left");
-  if (!c.over) text(["ability1", "ability2"].map((k, i) => `${"KL"[i]}: ${state2.cd[k] > 0 ? state2.cd[k].toFixed(1) + "s" : "ready"}`).join("    "), 24, 700, 20, "#fff", "left");
+  if (!c.over) {
+    const kit = HEROES[state2.hero].kit;
+    const keys = ["ability1", "ability2"].map((k, i) => `${"KL"[i]} ${kit[i]}: ${state2.cd[k] > 0 ? state2.cd[k].toFixed(1) + "s" : "ready"}`);
+    keys.push(`Space ${kit[2]}: ${state2.ult >= 100 ? "ready" : Math.floor(state2.ult) + "%"}`);
+    text(keys.join("    "), 24, 700, 18, "#fff", "left");
+  }
   if (c.over && state2.spectate && !state2.matchResult) {
     text(state2.spectate.name ? `Spectating: ${state2.spectate.name}` : "Waiting for the match result...", 640, 130, 28, "#d7f4ff");
-    text("You are out. Teammates are still fighting.", 640, 160, 18, "#aab3c2");
+    text("You are out. If a teammate survives this wave, you come back.", 640, 160, 18, "#aab3c2");
   }
   if (state2.countdown > 0) text(state2.countdown > 0.6 ? `${Math.ceil((state2.countdown - 0.6) / 0.8)}` : "Assemble!", 640, 300, 90, "#ffd36b");
   ctx2.restore();

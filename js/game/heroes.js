@@ -9,6 +9,7 @@ var HEROES = {
     color: "#2f7f86",
     hi: "#ffe9a6",
     aura: "#ffd36b",
+    kit: ["Optic Blast", "Ricochet", "Visor Off"],
     cds: [0.45, 4, 5],
     attack: { type: "beam", len: 460, w: 14, dmg: 1 },
     a1: { type: "beam", len: 1400, w: 46, dmg: 4 },
@@ -22,6 +23,7 @@ var HEROES = {
     color: "#4f7a34",
     hi: "#c4e86b",
     aura: "#8fdc5a",
+    kit: ["Pounce", "Roar", "Feral"],
     cds: [0.24, 4, 6],
     attack: { type: "arc", r: 100, dmg: 1 },
     a1: { type: "leap", r: 130, dmg: 2, stun: 1.5 },
@@ -35,11 +37,12 @@ var HEROES = {
     color: "#e07a2f",
     hi: "#8fe3ff",
     aura: "#4fd1c5",
+    kit: ["Wing Dive", "Shield Block", "Wing Burst"],
     cds: [0.7, 4, 7],
     attack: { type: "shot", speed: 650, dmg: 2, back: 0.38, pierce: true, life: 1 },
     a1: { type: "dash", time: 0.4, dmg: 3 },
     a2: { type: "guard", life: 2 },
-    ult: { type: "seek", n: 5, dmg: 14 }
+    ult: { type: "burst", r: 420, dmg: 12, push: 170 }
   },
   gambit: {
     name: "Gambler",
@@ -48,8 +51,9 @@ var HEROES = {
     color: "#7b4bb3",
     hi: "#ffb347",
     aura: "#ff9f43",
+    kit: ["Charged Card", "52 Pickup", "Full Charge"],
     cds: [0.5, 4, 6],
-    attack: { type: "shot", speed: 620, dmg: 1, fan: 3, life: 0.8 },
+    attack: { type: "shot", speed: 620, dmg: 0.8, fan: 3, blast: 45, life: 0.8 },
     a1: { type: "shot", speed: 450, dmg: 4, fuse: 1, blast: 130, life: 1 },
     a2: { type: "ring", n: 16, speed: 480, dmg: 2, life: 0.7 },
     ult: { type: "buff", key: "explode", life: 8 }
@@ -61,11 +65,12 @@ var HEROES = {
     color: "#8a2f55",
     hi: "#ffd1e1",
     aura: "#ffd1e1",
+    kit: ["Spin Kick", "Shapeshift", "Perfect Disguise"],
     cds: [0.3, 9, 7],
     attack: { type: "arc", r: 105, dmg: 1 },
-    a1: { type: "mimic", life: 8 },
+    a1: { type: "leap", r: 120, dmg: 3, stun: 1 },
     a2: { type: "decoy", life: 5 },
-    ult: { type: "encore", dmg: 0 }
+    ult: { type: "disguise", life: 6 }
   },
   nightcrawler: {
     name: "Night Courier",
@@ -74,6 +79,7 @@ var HEROES = {
     color: "#c9a227",
     hi: "#fff4c2",
     aura: "#fff4c2",
+    kit: ["Teleport Strike", "Swap", "Bamf Barrage"],
     cds: [0.22, 3, 6],
     attack: { type: "arc", r: 95, dmg: 1 },
     a1: { type: "blink", dmg: 2 },
@@ -87,9 +93,10 @@ var HEROES = {
     color: "#20605a",
     hi: "#ff8fab",
     aura: "#ff8fab",
+    kit: ["Sidearms", "Widow's Bite", "Red Room"],
     cds: [0.18, 4, 6],
     attack: { type: "arc", r: 95, dmg: 0.7 },
-    a1: { type: "shot", speed: 600, dmg: 2, back: 0.4, pierce: true, life: 1 },
+    a1: { type: "shot", speed: 900, dmg: 2, fan: 2, life: 0.9 },
     a2: { type: "chain", n: 1, dmg: 2, stun: 2.5 },
     ult: { type: "buff", key: "spin", life: 4 }
   },
@@ -100,11 +107,12 @@ var HEROES = {
     color: "#1d5fa8",
     hi: "#a8ecff",
     aura: "#a8ecff",
+    kit: ["Ring Volley", "Ring Guard", "Ten Rings"],
     cds: [0.3, 4, 8],
     attack: { type: "arc", r: 120, dmg: 1 },
-    a1: { type: "shot", speed: 620, dmg: 2, back: 0.4, pierce: true, life: 1 },
-    a2: { type: "ward", n: 3 },
-    ult: { type: "ring", n: 24, speed: 560, dmg: 5, life: 1.4 }
+    a1: { type: "shot", speed: 620, dmg: 0.6, fan: 10, back: 0.45, pierce: true, life: 1 },
+    a2: { type: "guard", life: 2.5 },
+    ult: { type: "ring", n: 10, speed: 560, dmg: 9, back: 0.7, pierce: true, life: 1.6 }
   },
   mrfantastic: {
     name: "Mr. Stretch",
@@ -113,11 +121,12 @@ var HEROES = {
     color: "#55703a",
     hi: "#f2f0d8",
     aura: "#f2f0d8",
+    kit: ["Stretch Grab", "Elastic Shield", "Giant Snare"],
     cds: [0.45, 4, 7],
     attack: { type: "beam", len: 340, w: 14, dmg: 1 },
     a1: { type: "pull", dmg: 1 },
     a2: { type: "guard", life: 2 },
-    ult: { type: "nova", dmg: 9 }
+    ult: { type: "burst", r: 480, dmg: 7, stun: 3 }
   },
   thor: {
     name: "Thunder Quarry",
@@ -126,11 +135,12 @@ var HEROES = {
     color: "#6e5f54",
     hi: "#ffb703",
     aura: "#ffb703",
+    kit: ["Lightning", "Stormbreaker", "Odinforce"],
     cds: [0.5, 5, 6],
     attack: { type: "arc", r: 135, dmg: 2 },
     a1: { type: "chain", n: 4, dmg: 3 },
     a2: { type: "shot", speed: 640, dmg: 3, back: 0.55, pierce: true, life: 1.4 },
-    ult: { type: "nova", dmg: 14 }
+    ult: { type: "nova", dmg: 14, stun: 1.5 }
   },
   steve: {
     name: "Stevie Crumb",
@@ -139,10 +149,11 @@ var HEROES = {
     color: "#b5653b",
     hi: "#fff1d6",
     aura: "#fff1d6",
+    kit: ["Mjolnir", "Soldier Charge", "Borrowed Thunder"],
     cds: [0.5, 5, 6],
     attack: { type: "arc", r: 130, dmg: 2 },
-    a1: { type: "shot", speed: 560, dmg: 3, back: 0.5, blast: 110, fuse: 0.5, life: 1 },
-    a2: { type: "burst", r: 220, dmg: 2, stun: 1 },
+    a1: { type: "shot", speed: 640, dmg: 3, back: 0.5, pierce: true, life: 1.2 },
+    a2: { type: "dash", time: 0.35, dmg: 3 },
     ult: { type: "buff", key: "rain", life: 6 }
   }
 };
@@ -209,7 +220,6 @@ function shoot(s, a, angle, from = s.player) {
   s.shots.push(o);
 }
 function cast(s, a, ult = false) {
-  if (a.type === "arc" && s.mimic > 0 && a === HEROES[s.hero].attack) a = HEROES[s.copy].attack;
   const p = s.player, h = HEROES[s.hero], dmg = power(s, a.dmg || 0);
   p.swing = 0.18;
   sfx(SOUND[a.type]);
@@ -222,7 +232,7 @@ function cast(s, a, ult = false) {
     s.effects.push({ type: "slash", x: p.x, y: p.y, angle: p.face, t: 0, life: 0.2, color: h.hi, scale: 1 });
   }
   if (a.type === "burst") {
-    area(s, p, a.r, dmg, a);
+    area(s, p, a.r, dmg, { ...a, ult });
     s.effects.push({ type: "pulse", x: p.x, y: p.y, t: 0, life: 0.55, color: h.hi });
     s.shake = 0.3;
   }
@@ -238,16 +248,11 @@ function cast(s, a, ult = false) {
     burst(s, e.x, e.y - 40, h.hi, 14);
     s.effects.push({ type: "beam", x: p.x, y: p.y, angle: Math.atan2(e.y - p.y, e.x - p.x), len: dist(e, p), w: 6, color: h.hi, t: 0, life: 0.4 });
   });
-  if (a.type === "mimic") {
-    const ids = Object.keys(HEROES).filter((i) => i !== s.hero);
-    s.copy = ids[Math.floor(Math.random() * ids.length)];
-    s.mimic = a.life;
-  }
   if (a.type === "decoy") s.decoy = { x: p.x, y: p.y, t: a.life };
   if (a.type === "ward") s.ward = a.n;
-  if (a.type === "encore") ["thor", "cyclops", "gambit"].forEach((i) => cast(s, HEROES[i].a1, true));
+  if (a.type === "disguise") s.combat.shield = s.haste = a.life;
   if (a.type === "nova") {
-    area(s, p, 2e3, dmg, { ult });
+    area(s, p, 2e3, dmg, { ult, stun: a.stun });
     s.effects.push({ type: "ultimate", x: p.x, y: p.y, t: 0, life: 0.9, color: h.hi });
   }
   if (a.type === "pull") {
@@ -395,8 +400,9 @@ function drawShots(ctx2, s) {
     ctx2.strokeStyle = s.explode > 0 || o.a.blast ? "#ff6b35" : h.hi;
     ctx2.lineWidth = 4;
     ctx2.beginPath();
-    const r = o.a.back ? 18 : 10;
-    for (let i = 0; i < 6; i++) ctx2.lineTo(Math.cos(i * 1.047) * r, Math.sin(i * 1.047) * r);
+    const r = s.hero === "shangchi" ? 10 : o.a.back ? 18 : 10;
+    if (s.hero === "shangchi") ctx2.arc(0, 0, r, 0, 7);
+    else for (let i = 0; i < 6; i++) ctx2.lineTo(Math.cos(i * 1.047) * r, Math.sin(i * 1.047) * r);
     ctx2.closePath();
     ctx2.stroke();
     if (s.hero === "gambit") for (let i = 0; i < 6; i++) ctx2.strokeRect(Math.cos(i * 1.047) * 13 - 2, Math.sin(i * 1.047) * 13 - 2, 4, 4);
@@ -483,8 +489,14 @@ function drawHero(ctx2, s, x, y, time, aura) {
     if (id === "shangchi") {
       dot(h.hi, 0, -76, 9);
       box(h.color, -13, -76, 26, 6);
-      dot(h.hi, tx, -42, 7);
-      dot(h.hi, -tx, -42, 7);
+      // Ten Rings: five on each forearm
+      ctx2.strokeStyle = h.hi;
+      ctx2.lineWidth = 2;
+      for (const arm of [-tx, tx]) for (let i = 0; i < 5; i++) {
+        ctx2.beginPath();
+        ctx2.ellipse(arm, -54 + i * 6, 6, 2.5, 0, 0, 7);
+        ctx2.stroke();
+      }
     }
     if (id === "mrfantastic") {
       box("#d8c27a", -18, -82, 36, 6);
@@ -520,7 +532,7 @@ function drawHero(ctx2, s, x, y, time, aura) {
   ctx2.font = "bold 14px system-ui, sans-serif";
   ctx2.textAlign = "center";
   ctx2.fillStyle = "#fff";
-  if (!s.noLabel) ctx2.fillText(s.mimic > 0 ? `${h.name} (as ${HEROES[s.copy].name})` : h.name, x, y - 102 * k);
+  if (!s.noLabel) ctx2.fillText(s.label || h.name, x, y - 102 * k);
   if (s.decoy) {
     ctx2.globalAlpha = 0.5;
     ctx2.fillStyle = h.color;

@@ -40,6 +40,7 @@ function newState() {
     spectate: null,
     combat: createCombat(session.party?.mode || session.online?.mode || session.mode),
     playerName: playerName(),
+    label: session.online ? window.sentinelOnlineMyName() : "",
     skin: look(chosen.id).skin,
     trail: look(chosen.id).trail,
     trailT: 0,
@@ -118,6 +119,20 @@ function tickEffects(dt) {
   state.shake = Math.max(0, state.shake - dt * 1.6);
   state.flash = Math.max(0, state.flash - dt * 2.2);
 }
+// A teammate survived the wave: bring me back where I fell, with 1 heart and brief protection.
+function reviveLocal(wave) {
+  const c = state.combat, p = state.player;
+  if (!c.over || c.result || state.matchResult) return;
+  Object.assign(c, { over: false, overT: 0, shown: false, hearts: 1, inv: 3, red: 0, stop: 0, shield: 0, double: 0, combo: 1, streak: 0, cleared: wave, hitThisWave: false });
+  c.revives = (c.revives || 0) + 1;
+  Object.assign(state, { spectate: null, ward: 0, haste: 0, explode: 0, reflect: 0, spin: 0, rain: 0 });
+  state.cd = { attack: 0, ability1: 0, ability2: 0 };
+  p.vx = p.vy = p.dashT = 0;
+  hideSpectatorBar();
+  input.reset();
+  input.enabled = !paused;
+  toast("Revived! Your team survived the wave.");
+}
 // ---- spectating: I am out, but teammates in the room are still fighting ----
 function cycleSpectator(dir) {
   const list = state.remotePlayers.filter((r) => !r.out);
@@ -187,6 +202,7 @@ function update(dt) {
     state.shake = state.flash = 0;
     if (c.overT > 0.6 && !c.shown) {
       c.shown = true;
+      recordRun(state);
       input.reset();
       input.enabled = false;
       music(false);
@@ -318,6 +334,7 @@ function startGame() {
   kick();
 }
 function stopGame() {
+  recordRun(state); // leaving while knocked out still saves the run
   hideSpectatorBar();
   state.spectate = null;
   running = false;

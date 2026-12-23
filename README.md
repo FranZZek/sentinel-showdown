@@ -31,6 +31,13 @@ so if you add a new file, add its `<script>` tag where its dependencies are alre
 
 ## Changelog
 
+### Unreleased: film-based abilities, names, revival
+- Hero kits reworked around the Avengers: Doomsday cast (Shang-Chi's volley and ultimate use exactly ten rings).
+  Ability names show in the in-game HUD.
+- Player names are remembered, can be set in single player, update live in a room, and duplicates are numbered.
+  In a room your own character is labelled with your name.
+- Rooms: when a wave is cleared with at least one player alive, knocked-out players return with 1 heart.
+
 ### Unreleased: shared enemies, part 2 of 2 (authoritative combat, spectating, shared match end)
 - **The host decides every hit.** A guest's attacks on an enemy are sent to the host (`t: "hit"`
   `{ id, dmg, ult, by }`); stuns, knockback, pulls and swaps go as `t: "control"` `{ id, stun, dx, dy }`.

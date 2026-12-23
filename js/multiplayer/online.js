@@ -44,7 +44,16 @@ function initOnline() {
     $4("on-copy-status").textContent = copied ? "Code copied! Paste it to your friends." : "Code selected. Copy it with Ctrl+C or your device’s Copy menu.";
     $4("on-copy-code").textContent = copied ? "Copied!" : "Copy selected";
   };
-  const myName = () => $4("on-name").value.trim().slice(0, 12) || "Player";
+  // The host's roster is the one source of truth for names (it numbers duplicates).
+  const myName = () => roomMembers[localId()]?.name || cleanName($4("on-name").value) || "Player";
+  const typedName = () => cleanName($4("on-name").value) || "Player";
+  const uniqueName = (raw, id) => {
+    const base = cleanName(raw) || "Player";
+    const taken = new Set(Object.values(roomMembers).filter((m) => m.id !== id).map((m) => m.name.toLowerCase()));
+    let name = base;
+    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base.slice(0, 9).trim()} ${n}`;
+    return name;
+  };
 
   let peer = null, link = null, guests = [], rows = {};
   let hosting = false, roomCode = "", introTimer = 0;
@@ -54,7 +63,7 @@ function initOnline() {
   let selectedHero = null, roomMembers = {};
   // Part 2: last row seen per player this round (kept after they leave, for the final scoreboard),
   // the round whose match-over has been sent, and when each guest last got a damage notice.
-  let matchLog = {}, matchSentSeed = null, lastDamageAt = {};
+  let matchLog = {}, matchSentSeed = null, lastDamageAt = {}, revivesDue = {}, revivedWave = 0;
   let multi = true;
   try { multi = localStorage.getItem(MODE_KEY) !== "single"; } catch (_) {}
 
@@ -175,6 +184,7 @@ function initOnline() {
       bosses: Math.max(0, Math.floor(Number(raw.bosses) || 0)),
       alive: Math.max(0, Number(raw.alive) || 0),
       out: !!raw.out,
+      revives: Math.max(0, Math.floor(Number(raw.revives) || 0)),
       skin: typeof raw.skin === "string" ? raw.skin : null,
       aura: typeof raw.aura === "string" ? raw.aura : HEROES[hero].aura
     };
@@ -281,7 +291,7 @@ function initOnline() {
       name: myName(), hero: s.hero,
       x: s.player.x, y: s.player.y, face: s.player.face,
       vx: s.player.vx, vy: s.player.vy, swing: s.player.swing > 0,
-      score: total(s.combat), wave: s.waves.n, out: s.combat.over,
+      score: total(s.combat), wave: s.waves.n, out: s.combat.over, revives: s.combat.revives || 0,
       kills: s.combat.kills, maxCombo: s.combat.maxCombo, bosses: s.combat.bosses, alive: s.combat.alive,
       skin: custom.skin, aura: custom.aura || HEROES[s.hero].aura
     };
@@ -302,6 +312,9 @@ function initOnline() {
   const receivePlayer = (id, packet) => {
     if (!roundSeed || packet.seed !== roundSeed || !packet.player || !roomMembers[id]) return;
     rows[id] = cleanPlayer(packet.player, id, rows[id]);
+    rows[id].name = roomMembers[id].name;
+    // A pose sent before the guest heard about its revival still says "out": ignore that.
+    if (rows[id].revives < (revivesDue[id] || 0)) rows[id].out = false;
     matchLog[id] = rows[id];
   };
   // ---- part 2: authoritative combat, kills, damage and the shared match end ----
@@ -357,6 +370,24 @@ function initOnline() {
     const packet = { t: "match-over", seed: session.online.seed, ...buildMatchOver(reason) };
     sendToPlaying(packet);
     if (local) applyMatchOver(packet);
+  };
+  // Host: when a wave is cleared and somebody is still standing, everyone knocked out comes back.
+  const checkRevive = () => {
+    if (!hosting || !session.online || !roundOn(session.online.seed) || matchSentSeed === session.online.seed) return;
+    const w = state.waves;
+    if (!w.n || w.n <= revivedWave || w.queue.length || state.enemies.length) return;
+    // Wait 1s into the break so a death on the wave's last hit has reached the host.
+    if (w.rest <= 0 || w.rest > BREATHER - 1) return;
+    const mates = roster().filter((m) => m.id !== "host" && m.playing && rows[m.id]);
+    if (state.combat.over && !mates.some((m) => !rows[m.id].out)) return; // nobody survived
+    revivedWave = w.n;
+    for (const m of mates) {
+      if (!rows[m.id].out) continue;
+      revivesDue[m.id] = rows[m.id].revives + 1;
+      rows[m.id].out = false;
+      sendTo(guests.find((g) => g.peer === m.id), { t: "revive", seed: session.online.seed, wave: w.n });
+    }
+    reviveLocal(w.n);
   };
   // Host: the match ends once I am out and every other player in the round is out or gone.
   const checkMatchEnd = () => {
@@ -464,6 +495,8 @@ function initOnline() {
     matchLog = {};
     matchSentSeed = null;
     lastDamageAt = {};
+    revivesDue = {};
+    revivedWave = 0;
     state.remotePlayers = [];
     drawBoard([]);
     onlineIntroPending = true;
@@ -638,16 +671,17 @@ function initOnline() {
     selectedHero = hero;
     chosen.id = hero;
     const id = localId();
-    roomMembers[id] = normalizeLobbyPlayer({ id, name: myName(), hero, playing: false });
+    roomMembers[id] = normalizeLobbyPlayer({ id, name: hosting ? uniqueName(typedName(), id) : typedName(), hero, playing: false });
     renderLobby();
     updateLobbyNote();
     if (hosting) sendLobby();
-    else sendTo(link, { t: "select", name: myName(), hero });
+    else sendTo(link, { t: "select", name: typedName(), hero });
     const roundOn = roster().some((p) => p.playing);
     toast(`${HEROES[hero].name} selected. ${roundOn ? "You will join the next round." : hosting ? "Waiting for friends." : "Waiting for the host."}`);
     return true;
   };
   window.sentinelOnlineInRoom = () => inRoom;
+  window.sentinelOnlineMyName = () => myName();
   // True only while a room round is on screen. The host runs the one real enemy/wave
   // simulation; guests only display it. Both are false in plain single player.
   window.sentinelOnlineIsHost = () => hosting && inRoom && !!session.online;
@@ -713,7 +747,7 @@ function initOnline() {
     hostPeer.on("open", () => {
       if (peer !== hostPeer) return;
       connected = true;
-      roomMembers.host = normalizeLobbyPlayer({ id: "host", name: myName(), hero: selectedHero });
+      roomMembers.host = normalizeLobbyPlayer({ id: "host", name: typedName(), hero: selectedHero });
       renderLobby();
       updateLobbyNote();
     });
@@ -723,7 +757,7 @@ function initOnline() {
       connection.on("open", () => {
         if (peer !== hostPeer) return;
         // Friends can join at any time; if a round is running they wait in the lobby for the next one.
-        roomMembers[connection.peer] = normalizeLobbyPlayer({ id: connection.peer, name: "Friend", hero: null });
+        roomMembers[connection.peer] = normalizeLobbyPlayer({ id: connection.peer, name: uniqueName("Friend", connection.peer), hero: null });
         sendTo(connection, { t: "lobby", players: roster() });
         sendLobby();
       });
@@ -732,12 +766,12 @@ function initOnline() {
         const member = roomMembers[connection.peer];
         if (data.t === "hello") {
           if (!member || member.playing) return;
-          roomMembers[connection.peer] = normalizeLobbyPlayer({ id: connection.peer, name: data.name, hero: member.hero });
+          roomMembers[connection.peer] = normalizeLobbyPlayer({ id: connection.peer, name: uniqueName(data.name, connection.peer), hero: member.hero });
           sendLobby();
         } else if (data.t === "select") {
           if (!member || member.playing) return;
           const hero = HEROES[data.hero] ? data.hero : null;
-          roomMembers[connection.peer] = normalizeLobbyPlayer({ id: connection.peer, name: data.name || member.name, hero });
+          roomMembers[connection.peer] = normalizeLobbyPlayer({ id: connection.peer, name: uniqueName(data.name || member.name, connection.peer), hero });
           sendLobby();
         } else if (data.t === "status") {
           if (!member) return;
@@ -786,7 +820,7 @@ function initOnline() {
     renderLobby();
     guestPeer.on("open", () => {
       if (peer !== guestPeer) return;
-      roomMembers[guestPeer.id] = normalizeLobbyPlayer({ id: guestPeer.id, name: myName(), hero: selectedHero });
+      roomMembers[guestPeer.id] = normalizeLobbyPlayer({ id: guestPeer.id, name: typedName(), hero: selectedHero });
       renderLobby();
       updateLobbyNote();
       const thisLink = guestPeer.connect(PREFIX + code, { reliable: true });
@@ -795,8 +829,8 @@ function initOnline() {
         if (link !== thisLink) return;
         connected = true;
         note("Connected. Choose your character, then wait for the host to start together.");
-        sendTo(thisLink, { t: "hello", name: myName() });
-        if (selectedHero) sendTo(thisLink, { t: "select", name: myName(), hero: selectedHero });
+        sendTo(thisLink, { t: "hello", name: typedName() });
+        if (selectedHero) sendTo(thisLink, { t: "select", name: typedName(), hero: selectedHero });
       });
       thisLink.on("data", (data) => {
         if (link !== thisLink || !data || typeof data !== "object") return;
@@ -806,6 +840,7 @@ function initOnline() {
         else if (data.t === "enemies") applyEnemies(data);
         else if (data.t === "kill") onKill(data);
         else if (data.t === "damage") onDamage(data);
+        else if (data.t === "revive" && roundOn(data.seed)) reviveLocal(num(data.wave, 9999));
         else if (data.t === "match-over") applyMatchOver(data);
         else if (data.t === "intro-skip") handleIntroSkip(data.seed);
         else if (data.t === "room-closed") hostGone("The host closed the room. You can join another room or host your own.");
@@ -817,6 +852,16 @@ function initOnline() {
     });
   };
 
+  // Remember the name, and rename me in an open room as soon as I edit it.
+  $4("on-name").value = savedName();
+  $4("on-name").addEventListener("input", () => {
+    try { localStorage.setItem(NAME_KEY, cleanName($4("on-name").value)); } catch (_) {}
+    if (!inRoom || !connected || session.online) return;
+    if (!hosting) return sendTo(link, { t: "hello", name: typedName() });
+    if (!roomMembers.host) return;
+    roomMembers.host.name = uniqueName(typedName(), "host");
+    sendLobby();
+  });
   $4("on-code").addEventListener("input", () => {
     $4("on-code").value = $4("on-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
   });
@@ -875,6 +920,7 @@ function initOnline() {
   // Host publishes the authoritative enemy/wave state to everyone still in the round (~18 Hz).
   setInterval(() => {
     if (!hosting || !session.online || !state || state.waves.seed !== session.online.seed) return;
+    checkRevive();
     checkMatchEnd();
     const targets = guests.filter((g) => g.open && roomMembers[g.peer]?.playing);
     if (!targets.length) return;
